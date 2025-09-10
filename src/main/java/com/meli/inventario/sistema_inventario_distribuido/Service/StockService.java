@@ -2,9 +2,12 @@ package com.meli.inventario.sistema_inventario_distribuido.Service;
 
 import java.time.Instant;
 
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 import com.meli.inventario.sistema_inventario_distribuido.Dto.StockResponseDTO;
+import com.meli.inventario.sistema_inventario_distribuido.Dto.StockUpdateRequestDTO;
+import com.meli.inventario.sistema_inventario_distribuido.Event.StockUpdateEvent;
 import com.meli.inventario.sistema_inventario_distribuido.Model.Inventario;
 import com.meli.inventario.sistema_inventario_distribuido.Model.Producto;
 import com.meli.inventario.sistema_inventario_distribuido.Repository.ProductoRepository;
@@ -14,10 +17,12 @@ public class StockService {
 
 	private final StockRepository stockRepository;
 	private final ProductoRepository productoRepository;
+        private final RabbitTemplate rabbitTemplate;
 
-	public StockService(StockRepository stockRepository, ProductoRepository productRepository) {
-        this.stockRepository = stockRepository;
+	public StockService(StockRepository stockRepository, ProductoRepository productRepository, RabbitTemplate rabbitTemplate) {
+                this.stockRepository = stockRepository;
 		this.productoRepository = productRepository;
+                this.rabbitTemplate = rabbitTemplate;
         }
 
 	public StockResponseDTO readerStock(Integer idProducto, Integer idTienda, String requestId) {
@@ -42,6 +47,11 @@ public class StockService {
                 stock.getUltimaActualizacion() != null ? stock.getUltimaActualizacion() : Instant.now()
         );
     }
+
+
+    
+
+
 
 }
 
